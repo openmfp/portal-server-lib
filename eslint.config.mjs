@@ -1,10 +1,9 @@
 // @ts-check
 import tsPlugin from 'typescript-eslint';
 
-
 export default tsPlugin.config(
   {
-    ignores: ['dist'],
+    ignores: ['dist', 'test-run-reports'],
   },
   {
     files: ['**/*.ts'],

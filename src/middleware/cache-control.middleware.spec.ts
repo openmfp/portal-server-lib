@@ -1,5 +1,5 @@
-import { NextFunction, Request, Response } from 'express';
 import { cacheControlNoStore } from './cache-control.middleware';
+import { NextFunction, Request, Response } from 'express';
 
 describe('cacheControlNoStore', () => {
   let res: Response;

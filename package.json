@@ -20,6 +20,8 @@
     "build:watch": "mkdirp dist && nodemon --ignore dist --ext js,yml,yaml,ts,html,css,scss,json,md --exec \"rimraf dist && npm run build && yalc publish --push --sig\"",
     "lint": "eslint",
     "lint:fix": "eslint --fix",
+    "format": "prettier . --write --list-different",
+    "check-format": "prettier . --check",
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "vitest run",
     "test:integration": "vitest run --config ./vitest.config.integration.ts"

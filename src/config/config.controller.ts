@@ -1,18 +1,4 @@
 import {
-  Controller,
-  ForbiddenException,
-  Get,
-  Headers,
-  Inject,
-  Logger,
-  NotFoundException,
-  Param,
-  Req,
-  Res,
-} from '@nestjs/common';
-import { ModuleRef } from '@nestjs/core';
-import type { Request, Response } from 'express';
-import {
   ENTITY_CONTEXT_INJECTION_TOKEN,
   FEATURE_TOGGLES_INJECTION_TOKEN,
   REQUEST_CONTEXT_INJECTION_TOKEN,
@@ -27,11 +13,25 @@ import {
 import {
   FeatureTogglesProvider,
   PortalContextProviderImpl,
-  RequestContextProvider
+  RequestContextProvider,
 } from './context/index.js';
 import { LuigiConfigNodesService } from './luigi/luigi-config-nodes/luigi-config-nodes.service.js';
 import { EntityParams } from './model/entity.js';
 import { PortalConfig } from './model/luigi.node.js';
+import {
+  Controller,
+  ForbiddenException,
+  Get,
+  Headers,
+  Inject,
+  Logger,
+  NotFoundException,
+  Param,
+  Req,
+  Res,
+} from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
+import type { Request, Response } from 'express';
 
 @Controller('/rest/config')
 export class ConfigController {
@@ -62,7 +62,10 @@ export class ConfigController {
     @Headers('Accept-language') acceptLanguage: string,
   ): Promise<PortalConfig> {
     const token = this.headerParser.extractBearerToken(request);
-    const context = await this.requestContextProvider.getContextValues(request, response);
+    const context = await this.requestContextProvider.getContextValues(
+      request,
+      response,
+    );
 
     const providersPromise = this.luigiConfigNodesService
       .getNodes(token, [], acceptLanguage, context)

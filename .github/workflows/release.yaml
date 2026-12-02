@@ -1,0 +1,192 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: 'Compute the version and changelog only; do not publish, commit, tag, or release.'
+        type: boolean
+        default: false
+      release-as:
+        description: 'Force an exact version (e.g. 1.0.0). Overrides the computed version.'
+        type: string
+        required: false
+      npm-tag:
+        description: 'npm distribution tag. Independent of the release version and Git tag.'
+        type: choice
+        options:
+          - latest
+          - maintenance
+        default: latest
+        required: false
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: npmjs:@openmfp/portal-server-lib
+    env:
+      NPM_DIST_TAG: ${{ inputs.npm-tag || 'latest' }}
+    steps:
+      - name: Generate app token
+        id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        with:
+          app-id: '838464'
+          private-key: ${{ secrets.OPENMFP_PUBLISHER_PRIVATE_KEY }}
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.ref_name }}
+          token: ${{ steps.app-token.outputs.token }}
+          persist-credentials: true
+
+      - name: Determine baseline tag
+        id: baseline
+        run: |
+          LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+          echo "last_tag=$LAST_TAG" >> "$GITHUB_OUTPUT"
+          echo "Baseline tag: ${LAST_TAG:-<none>}"
+
+      - name: Compute next version
+        id: semver
+        if: ${{ inputs.release-as == '' }}
+        uses: ietf-tools/semver-action@c90370b2958652d71c06a3484129a4d423a6d8a8 # v1.11.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: ${{ github.ref_name }}
+          fromTag: ${{ steps.baseline.outputs.last_tag }}
+          prefix: ''
+          minorList: feat
+          patchList: fix, perf
+          noVersionBumpBehavior: silent
+          noNewCommitBehavior: silent
+          skipInvalidTags: true
+
+      - name: Resolve version (override)
+        id: version
+        run: |
+          set -euo pipefail
+          RELEASE_AS="${{ inputs.release-as }}"
+
+          if [ -n "$RELEASE_AS" ]; then
+            echo "Using release-as override: $RELEASE_AS"
+            echo "version=$RELEASE_AS" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          NEXT="${{ steps.semver.outputs.nextStrict }}"
+
+          if [ -z "$NEXT" ]; then
+            echo "No releasable changes since the last tag. Nothing to release."
+            echo "version=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+
+      - name: Stop if nothing to release
+        if: ${{ steps.version.outputs.version == '' }}
+        run: |
+          echo "### No release" >> "$GITHUB_STEP_SUMMARY"
+          echo "No releasable changes since \`${{ steps.baseline.outputs.last_tag }}\`." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Setup Node
+        if: ${{ steps.version.outputs.version != '' }}
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+
+      - name: Ensure npm supports OIDC trusted publishing
+        if: ${{ steps.version.outputs.version != '' }}
+        run: npm install -g npm@latest
+
+      - name: Install dependencies
+        if: ${{ steps.version.outputs.version != '' }}
+        run: npm ci
+
+      - name: Set package version
+        if: ${{ steps.version.outputs.version != '' }}
+        run: npm version "${{ steps.version.outputs.version }}" --no-git-tag-version --allow-same-version
+
+      - name: Test
+        if: ${{ steps.version.outputs.version != '' }}
+        run: npm test
+
+      - name: Build
+        if: ${{ steps.version.outputs.version != '' }}
+        run: npm run build
+
+      - name: Generate release notes
+        if: ${{ steps.version.outputs.version != '' }}
+        uses: orhun/git-cliff-action@a9a95522b26fe6403f7bb24031f21fb573d0f5ff # v4.9.1
+        id: notes
+        with:
+          config: cliff.toml
+          args: >-
+            ${{ steps.baseline.outputs.last_tag != '' && format('{0}..HEAD', steps.baseline.outputs.last_tag) || '' }}
+            --tag ${{ steps.version.outputs.version }}
+            --strip all
+            --output RELEASE_NOTES.md
+
+      - name: Update CHANGELOG.md
+        if: ${{ steps.version.outputs.version != '' }}
+        run: |
+          node scripts/update-changelog.mjs RELEASE_NOTES.md
+          rm -f RELEASE_NOTES.md
+          npx prettier --write CHANGELOG.md
+
+      - name: Dry-run summary
+        if: ${{ steps.version.outputs.version != '' && inputs.dry-run }}
+        run: |
+          {
+            echo "## Dry run — release ${{ steps.version.outputs.version }}"
+            echo ""
+            echo "Baseline tag: \`${{ steps.baseline.outputs.last_tag }}\`"
+            echo ""
+            echo "### Changelog preview"
+            echo ""
+            echo "${{ steps.notes.outputs.content }}"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish @openmfp/portal-server-lib
+        if: ${{ steps.version.outputs.version != '' && !inputs.dry-run }}
+        run: |
+          if [ "$NPM_DIST_TAG" = latest ]; then
+            npm publish --access public
+          else
+            npm publish --access public --tag "$NPM_DIST_TAG"
+          fi
+
+      - name: Commit, tag and push
+        if: ${{ steps.version.outputs.version != '' && !inputs.dry-run }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          git config user.name 'openmfp-publisher[bot]'
+          git config user.email '161036683+openmfp-publisher[bot]@users.noreply.github.com'
+          git add CHANGELOG.md package.json package-lock.json
+          git commit -m "[no ci] Release ${VERSION}"
+          git tag "${VERSION}"
+          git push origin HEAD:"${{ github.ref_name }}"
+          git push origin "${VERSION}"
+
+      - name: Create GitHub Release
+        if: ${{ steps.version.outputs.version != '' && !inputs.dry-run }}
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          tag_name: ${{ steps.version.outputs.version }}
+          name: ${{ steps.version.outputs.version }}
+          body: ${{ steps.notes.outputs.content }}

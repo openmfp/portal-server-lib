@@ -27,19 +27,19 @@ The portal can run without any authentication infrastructure. Authentication con
 
 > **Note:** All authentication-related environment variables are optional. The portal can run without any auth services to display node configurations. Configure these only if you want to enable authentication features.
 
-| Property name                           | Description                                                                                                                                                                                    |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| IDP_NAMES                               | Comma separated values of the name(s) of the Identity Providers (IDPs) used for authentication.                                                                                                |
-| BASE_DOMAINS_${idp}                     | Comma separated values of base domains for the application.                                                                                                                                    |
-| AUTH_SERVER_URL_${idp}                  | The URL for the authentication service provider specific to the idp name. This URL is used for retrieving and authenticating a user.                                                           |
-| TOKEN_URL_${idp}                        | The URL for the authentication token service provider specific to the idp name. This URL is used for retrieving auth tokens.                                                                   |
-| OIDC_CLIENT_ID_${idp}                   | Client ID for the OpenID Connect (OIDC) configuration. The Client ID is used to identify the application to the OIDC provider (e.g., an authorization server).                                 |
-| OIDC_CLIENT_SECRET_${idp}               | Client Secret for the OIDC configuration. The Client Secret is a confidential value known only to the application and the OIDC provider, used to authenticate the application to the provider. |
+| Property name             | Description                                                                                                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| IDP_NAMES                 | Comma separated values of the name(s) of the Identity Providers (IDPs) used for authentication.                                                                                                |
+| BASE_DOMAINS_${idp}       | Comma separated values of base domains for the application.                                                                                                                                    |
+| AUTH_SERVER_URL_${idp}    | The URL for the authentication service provider specific to the idp name. This URL is used for retrieving and authenticating a user.                                                           |
+| TOKEN_URL_${idp}          | The URL for the authentication token service provider specific to the idp name. This URL is used for retrieving auth tokens.                                                                   |
+| OIDC_CLIENT_ID_${idp}     | Client ID for the OpenID Connect (OIDC) configuration. The Client ID is used to identify the application to the OIDC provider (e.g., an authorization server).                                 |
+| OIDC_CLIENT_SECRET_${idp} | Client Secret for the OIDC configuration. The Client Secret is a confidential value known only to the application and the OIDC provider, used to authenticate the application to the provider. |
 
 - **Optional**
 
 | Property name                           | Description                                                                                                                                                                                                            |
-|-----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | CONTENT_CONFIGURATION_VALIDATOR_API_URL | Endpoint URL for custom content configuration validation. Endpoint returns useful error message when configuration is invalid.                                                                                         |
 | HEALTH_CHECK_INTERVAL                   | The interval in _milliseconds_ at which the application performs health checks to ensure its components are functioning correctly. Default 2000 ms.                                                                    |
 | LOGOUT_REDIRECT_URL                     | The url to redirect user after logout action, by default _/logout_.                                                                                                                                                    |
@@ -126,6 +126,5 @@ Please refer to the [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) file in this reposi
 ## Licensing
 
 Copyright 2025 SAP SE or an SAP affiliate company and openMFP contributors. Please see our [LICENSE](LICENSE) for copyright and license information. Detailed information including third-party components and their licensing/copyright information is available [via the REUSE tool](https://api.reuse.software/info/github.com/openmfp/portal-server-lib).
-
 
 <p align="center"><img alt="Bundesministerium für Wirtschaft und Energie (BMWE)-EU funding logo" src="https://apeirora.eu/assets/img/BMWK-EU.png" width="400"/></p>
