@@ -1,7 +1,6 @@
 import { BreadcrumbBadge } from './breadcrumb-badge.js';
 import { LuigiUserSettings } from './luigi-user-settings.js';
 
-
 export interface LuigiNodeCategory {
   label: string;
   collapsible?: boolean;

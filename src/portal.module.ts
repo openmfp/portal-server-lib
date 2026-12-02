@@ -56,6 +56,7 @@ import {
   LogoutController,
   NoopLogoutService,
 } from './logout/index.js';
+import { cacheControlNoStore } from './middleware/cache-control.middleware.js';
 import { CookiesService, HeaderParserService } from './services/index.js';
 import { HttpModule } from '@nestjs/axios';
 import {
@@ -70,8 +71,6 @@ import {
 } from '@nestjs/common';
 import { ServeStaticModule } from '@nestjs/serve-static';
 import cookieParser from 'cookie-parser';
-
-import { cacheControlNoStore } from './middleware/cache-control.middleware.js';
 
 export interface PortalModuleOptions {
   /**

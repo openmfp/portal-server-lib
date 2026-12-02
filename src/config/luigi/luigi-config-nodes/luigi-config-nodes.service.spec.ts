@@ -1,4 +1,3 @@
-import { Test, TestingModule } from '@nestjs/testing';
 import {
   AUTH_CALLBACK_INJECTION_TOKEN,
   LUIGI_DATA_SERVICE_INJECTION_TOKEN,
@@ -13,6 +12,7 @@ import { ContentConfiguration } from '../../model/content-configuration.js';
 import { LuigiNode } from '../../model/luigi.node.js';
 import { LuigiDataService } from '../luigi-data/luigi-data.service.js';
 import { LuigiConfigNodesService } from './luigi-config-nodes.service.js';
+import { Test, TestingModule } from '@nestjs/testing';
 import { mock } from 'vitest-mock-extended';
 
 describe('LuigiConfigNodesService', () => {

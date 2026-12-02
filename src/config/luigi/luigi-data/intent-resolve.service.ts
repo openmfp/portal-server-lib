@@ -1,10 +1,10 @@
+import { LuigiConfigData } from '../../model/content-configuration.js';
 import {
   CrossNavigationInbounds,
   LuigiIntent,
   LuigiNode,
 } from '../../model/luigi.node.js';
 import { Injectable } from '@nestjs/common';
-import { LuigiConfigData } from '../../model/content-configuration.js';
 
 @Injectable()
 export class IntentResolveService {
