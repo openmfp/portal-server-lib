@@ -17,7 +17,7 @@ jobs:
     concurrency:
       group: ${{ github.ref }}
       cancel-in-progress: false
-    uses: openmfp/gha/.github/workflows/pipeline-node-module.yml@030669919b18c10c6480eb038afc123da39c98b1 # main
+    uses: openmfp/gha/.github/workflows/pipeline-node-module.yml@f27b6157142c2de83d7d6adaad0346ac03ad70cb # main
     secrets:
       OPENMFP_PUBLISHER_PRIVATE_KEY: ${{ secrets.OPENMFP_PUBLISHER_PRIVATE_KEY }}
     with:
