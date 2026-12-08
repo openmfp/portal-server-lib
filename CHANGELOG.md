@@ -9,3 +9,10 @@ the release workflow. Earlier releases predate this process; see the
 [releases](https://github.com/openmfp/portal-server-lib/releases) for details.
 
 <!-- git-cliff:insert -->
+
+## [0.166.5] - 2026-12-08
+
+### Bug Fixes
+
+- _(deps)_ Resolve npm audit and Dependabot vulnerabilities (#401)
+- Replace secrets: inherit with explicit secret passing (#397)
