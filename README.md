@@ -34,7 +34,7 @@ For the required Node.js version and the dependencies of portal-server-lib, see 
 
 ### Step 2 of setting up the portal server: create a main project that runs portal-server-lib
 
-portal-server-lib exposes a Nest module as an API. It cannot run on its own and needs a main project to run. The main project bootstraps the Nest module of portal-server-lib, as shown in Step 4.
+portal-server-lib exposes a Nest module as an API. It cannot run on its own and needs a main project to run. The main project bootstraps the Nest module `PortalModule` of portal-server-lib, as shown in Step 4 of setting up the portal server (import PortalModule from portal-server-lib into your bootstrap code).
 
 ### Step 3 of setting up the portal server: configure environment variables for portal-server-lib
 
@@ -44,7 +44,7 @@ A portal server built with portal-server-lib can run without any authentication 
 
 > **Note:** All authentication-related environment variables of portal-server-lib are optional. The portal can run without any authentication services to display node configurations. Configure these variables only if you want to enable authentication features.
 
-In the following variable names, `${idp}` stands for the name of an Identity Provider (IDP) listed in `IDP_NAMES`.
+In the following variable names of portal-server-lib, `${idp}` stands for the name of an Identity Provider (IDP) listed in `IDP_NAMES`. Each IDP listed in `IDP_NAMES` uses its own set of these variables.
 
 | Property name             | Description                                                                                                                                                                                          |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -61,7 +61,7 @@ The following environment variables of a portal server built with portal-server-
 
 | Property name                           | Description                                                                                                                                                                                                                        |
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CONTENT_CONFIGURATION_VALIDATOR_API_URL | Endpoint URL for custom content configuration validation. The endpoint returns a useful error message when the configuration is invalid.                                                                                           |
+| CONTENT_CONFIGURATION_VALIDATOR_API_URL | Endpoint URL for custom content configuration validation. The endpoint returns a useful error message when the configuration is invalid. The validation runs only when this variable is set.                                       |
 | HEALTH_CHECK_INTERVAL                   | The interval in _milliseconds_ at which the application performs health checks to ensure that its components are functioning correctly. Default: 2000 ms.                                                                          |
 | LOGOUT_REDIRECT_URL                     | The URL to which the user is redirected after the logout action. Default: _/logout_.                                                                                                                                               |
 | ENVIRONMENT                             | Indicates the environment in which the application is running. The value _local_ indicates a development environment.                                                                                                              |
@@ -73,18 +73,15 @@ The following environment variables of a portal server built with portal-server-
 
 #### Example .env file for the portal server with authentication enabled
 
-The following example environment file for a portal server built with portal-server-lib sets the optional authentication settings together with a selection of the other variables. It does not set `HEALTH_CHECK_INTERVAL`, `LOGOUT_REDIRECT_URL` or `FRONTEND_PORT`.
+The following example environment file for a portal server built with portal-server-lib sets the optional authentication settings together with a selection of the other optional variables. It does not set `HEALTH_CHECK_INTERVAL`, `LOGOUT_REDIRECT_URL` or `FRONTEND_PORT`.
 
-Notes on this example:
+About this example:
 
-- The example labels `CONTENT_CONFIGURATION_VALIDATOR_API_URL` as `Mandatory`, while the table of environment variables above lists it as optional.
-- `IDP_NAMES` lists the IDPs `app` and `dev`, but the example sets the `${idp}`-specific variables (`BASE_DOMAINS_APP`, `AUTH_SERVER_URL_APP`, `TOKEN_URL_APP`, `OIDC_CLIENT_ID_APP`, `OIDC_CLIENT_SECRET_APP`) only for `app`. Each IDP listed in `IDP_NAMES` uses its own set of these variables.
-- `OPENMFP_PORTAL_CONTEXT_CRD_GATEWAY_API_URL` is a portal context variable. It is exposed at the `/rest/config` endpoint, as described in Step 5.
+- `IDP_NAMES` lists the IDPs `app` and `dev`. The example sets the `${idp}`-specific variables (`BASE_DOMAINS_APP`, `AUTH_SERVER_URL_APP`, `TOKEN_URL_APP`, `OIDC_CLIENT_ID_APP`, `OIDC_CLIENT_SECRET_APP`) only for `app`. Each IDP listed in `IDP_NAMES` uses its own set of these variables.
+- `CONTENT_CONFIGURATION_VALIDATOR_API_URL` is optional. The content configuration validation runs only when it is set.
+- `OPENMFP_PORTAL_CONTEXT_CRD_GATEWAY_API_URL` is a portal context variable. It is exposed at the `/rest/config` endpoint, as described in Step 5 of setting up the portal server (start the server and check the portal context at /rest/config).
 
 ```properties
-## Mandatory
-CONTENT_CONFIGURATION_VALIDATOR_API_URL=https://example.com/validate
-
 ## Auth Optional
 IDP_NAMES=app,dev
 BASE_DOMAINS_APP=localhost,example.com
@@ -97,6 +94,7 @@ OIDC_CLIENT_SECRET_APP=app_client_secret
 OPENMFP_PORTAL_CONTEXT_CRD_GATEWAY_API_URL=https://example.com/graphql
 
 ## Optional
+CONTENT_CONFIGURATION_VALIDATOR_API_URL=https://example.com/validate
 DEVELOPMENT_INSTANCE=true
 ENVIRONMENT='local'
 VALID_WEBCOMPONENT_URLS=".?"
@@ -108,13 +106,13 @@ USER_AVATAR_URL=https://example.com/avatar/${userId}
 
 portal-server-lib exposes the Nest module `PortalModule`. In the bootstrap code of your main project, create the app from `PortalModule.create(...)` with `NestFactory` from `@nestjs/core`. The following example:
 
-- imports `PortalModule` from `@portal/server-lib`,
+- imports `PortalModule` from the package `@openmfp/portal-server-lib`,
 - passes a health checker class (`OpenHealthChecker`) in the `healthChecker` option (the import of `OpenHealthChecker` is not shown in this example),
 - starts the server on the port set in the `PORT` environment variable, or on port 3000 if `PORT` is not set.
 
 ```ts
 import { NestFactory } from '@nestjs/core';
-import { PortalModule } from '@portal/server-lib';
+import { PortalModule } from '@openmfp/portal-server-lib';
 
 async function bootstrap() {
   const app = await NestFactory.create(
@@ -131,16 +129,18 @@ bootstrap();
 
 ### Step 5 of setting up the portal server: start the server and check the portal context at /rest/config
 
-Start your main project. With the bootstrap code from Step 4, the portal server built with portal-server-lib listens on the port set in `PORT`, or on port 3000 by default.
+Start your main project. With the bootstrap code from Step 4 of setting up the portal server, the portal server built with portal-server-lib listens on the port set in `PORT`, or on port 3000 by default.
 
 portal-server-lib automatically reads all system environment variables that are set and prefixed with `OPENMFP_PORTAL_CONTEXT_` and makes them accessible at the `/rest/config` endpoint.
 For example, `OPENMFP_PORTAL_CONTEXT_CRD_GATEWAY_API_URL=https://example.com/graphql` is transformed
-to `"portalContext": {"crdGatewayApiUrl": "https://example.com/graphql"}`. The whole resulting response of `/rest/config` in this example is:
+to `"portalContext": {"crdGatewayApiUrl": "https://example.com/graphql"}`.
+
+The following response of `/rest/config` assumes the environment variables from the example .env file in Step 3 of setting up the portal server, including `FEATURE_TOGGLES="foo=true,boo=false"`, which the portal server exposes as `featureToggles`. Feature toggles set to `false` are kept in the result. The whole resulting response of `/rest/config` in this example is:
 
 ```json
 {
   "portalContext": { "crdGatewayApiUrl": "https://example.com/graphql" },
-  "featureToggles": { "foo": true },
+  "featureToggles": { "foo": true, "boo": false },
   "providers": []
 }
 ```
