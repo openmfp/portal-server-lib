@@ -155,6 +155,6 @@ For information on the expected Code of Conduct for contributing to openMFP, see
 
 ## Licensing of openMFP portal-server-lib
 
-Copyright 2025 SAP SE or an SAP affiliate company and openMFP contributors. For copyright and license information, see our [LICENSE](LICENSE). Detailed information, including third-party components and their licensing and copyright information, is available [via the REUSE tool](https://api.reuse.software/info/github.com/openmfp/portal-server-lib).
+Copyright 2025 SAP SE or an SAP affiliate company and openMFP contributors. For copyright and license information of portal-server-lib, see our [LICENSE](LICENSE). Detailed information, including third-party components and their licensing and copyright information, is available [via the REUSE tool](https://api.reuse.software/info/github.com/openmfp/portal-server-lib).
 
 <p align="center"><img alt="Bundesministerium für Wirtschaft und Energie (BMWE)-EU funding logo" src="https://apeirora.eu/assets/img/BMWK-EU.png" width="400"/></p>
