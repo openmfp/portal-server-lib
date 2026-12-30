@@ -75,11 +75,11 @@
   "type": "module",
   "overrides": {
     "@nestjs/cli": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.25"
     },
     "multer": "2.5.0",
     "nodemon": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.25"
     },
     "shell-quote": "1.11.0"
   }
